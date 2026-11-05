@@ -1,0 +1,441 @@
+/* =========================================================
+   Modal
+   ========================================================= */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(17, 10, 29, 0.48);
+  backdrop-filter: blur(6px);
+  animation: fade-in 0.22s ease both;
+}
+
+.modal {
+  width: min(560px, 100%);
+  max-height: min(88vh, 820px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 40px 100px -30px rgba(15, 7, 30, 0.5);
+  animation: fade-up 0.32s var(--ease) both;
+}
+
+.modal--wide {
+  width: min(680px, 100%);
+}
+
+.modal__head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 26px 26px 0;
+}
+
+.modal__head-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.modal__title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.13;
+}
+
+.modal__sub {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.modal__close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--cream-50);
+  border: 1px solid var(--line);
+  color: var(--ink-500);
+  transition: 0.2s;
+}
+
+.modal__close:hover {
+  background: var(--cream-100);
+  color: var(--ink-900);
+}
+
+.modal__body {
+  padding: 20px 26px 24px;
+  overflow-y: auto;
+}
+
+.modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 14px 26px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+
+/* =========================================================
+   Toasts
+   ========================================================= */
+
+.toast-stack {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  pointer-events: none;
+  max-width: calc(100vw - 32px);
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 290px;
+  max-width: 390px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 15px;
+  background: var(--ink-950);
+  color: var(--white);
+  box-shadow: 0 24px 50px -18px rgba(15, 7, 30, 0.65);
+  animation: toast-in 0.32s var(--ease) both;
+}
+
+.toast__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(169, 240, 217, 0.14);
+  color: #8ee9cd;
+}
+
+.toast--info .toast__icon {
+  background: rgba(154, 91, 255, 0.18);
+  color: #c9b1ff;
+}
+
+.toast--error .toast__icon {
+  background: rgba(255, 138, 162, 0.14);
+  color: #ff9fb3;
+}
+
+.toast p {
+  flex: 1;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.toast button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.5);
+  transition: 0.2s;
+}
+
+.toast button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--white);
+}
+
+/* =========================================================
+   Command palette
+   ========================================================= */
+
+.palette-backdrop {
+  place-items: start center;
+  padding-top: min(12vh, 110px);
+}
+
+.palette {
+  width: min(620px, 100%);
+  max-height: min(70vh, 560px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 40px 100px -30px rgba(15, 7, 30, 0.55);
+  animation: fade-up 0.28s var(--ease) both;
+}
+
+.palette__search {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-400);
+}
+
+.palette__search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-900);
+}
+
+.palette__search input:focus {
+  outline: none;
+}
+
+.palette__esc {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--cream-50);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--ink-400);
+}
+
+.palette__body {
+  padding: 10px;
+  overflow-y: auto;
+}
+
+.palette__group-label {
+  padding: 8px 10px 5px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-400);
+}
+
+.palette__item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.palette__item:hover,
+.palette__item--active {
+  background: var(--purple-soft);
+}
+
+.palette__item-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--cream-50);
+  border: 1px solid var(--line);
+  color: var(--ink-600);
+}
+
+.palette__item--active .palette__item-icon {
+  background: var(--white);
+  color: var(--purple-600);
+}
+
+.palette__item-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.palette__item-title {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.palette__item-meta {
+  font-size: 10px;
+  color: var(--ink-500);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.palette__item > svg {
+  color: var(--ink-300);
+}
+
+.palette__empty {
+  padding: 30px 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.palette__foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-soft);
+  font-size: 9px;
+  color: var(--ink-400);
+  font-weight: 600;
+}
+
+.palette__foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.palette__foot kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  font-family: var(--font-sans);
+  font-size: 8px;
+}
+
+/* =========================================================
+   Misc shared components
+   ========================================================= */
+
+.ring-stat {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  flex: 0 0 auto;
+}
+
+.ring-stat svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.ring-stat__value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.ring-stat__value strong {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.ring-stat__value span {
+  font-size: 8.5px;
+  color: var(--ink-400);
+  font-weight: 700;
+  margin-top: 3px;
+}
+
+/* Login spinner / feedback */
+.auth__error {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--rose-soft);
+  color: #a62a4e;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .toast-stack {
+    left: 16px;
+    right: 16px;
+    bottom: 86px;
+  }
+
+  .toast {
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+  }
+
+  .modal-backdrop {
+    padding: 12px;
+    align-items: end;
+  }
+
+  .modal {
+    max-height: 90dvh;
+    border-radius: 22px;
+  }
+
+  .modal__head {
+    padding: 20px 20px 0;
+  }
+
+  .modal__body {
+    padding: 16px 20px 20px;
+  }
+
+  .modal__footer {
+    padding: 12px 20px 16px;
+  }
+
+  .modal__title {
+    font-size: 22px;
+  }
+
+  .palette-backdrop {
+    padding-top: 8vh;
+    align-items: start;
+  }
+}

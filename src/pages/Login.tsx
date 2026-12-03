@@ -16,14 +16,34 @@ import { Brand } from '../components/Brand'
 
 export function Login() {
   const navigate = useNavigate()
-  const { login } = useApp()
+  const { login, pushToast, register } = useApp()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [isRegister, setIsRegister] = useState(false)
+  const [name, setName] = useState('')
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
+    if (isRegister) {
+      if (!name.trim() || !email.trim() || !password.trim()) {
+        setError('Preencha todos os campos.')
+        return
+      }
+      const success = register(name, email, password, 'responsavel')
+      if (!success) {
+        setError('Não foi possível criar a conta. Tente novamente.')
+        return
+      }
+      setIsRegister(false)
+      setName('')
+      setEmail('')
+      setPassword('')
+      setError('')
+      navigate('/login')
+      return
+    }
     if (!email.trim() || !password.trim()) {
       setError('Preencha e-mail e senha para continuar.')
       return
@@ -113,85 +133,173 @@ export function Login() {
             Entre com os dados cadastrados na secretaria para acompanhar a rotina da sua criança.
           </p>
 
-          <form className="auth-form" onSubmit={handleSubmit}>
-            {error ? (
-              <p className="auth__error">
-                <TriangleAlert size={13} /> {error}
-              </p>
-            ) : null}
+          {isRegister ? (
+            <form className="auth-form" onSubmit={handleSubmit}>
+              {error ? (
+                <p className="auth__error">
+                  <TriangleAlert size={13} /> {error}
+                </p>
+              ) : null}
 
-            <div className="field">
-              <label htmlFor="email">E-mail</label>
-              <div className="input-wrap">
-                <Mail size={15} />
-                <input
-                  id="email"
-                  className="input"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="seu.email@email.com"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
+              <div className="field">
+                <label htmlFor="name">Nome completo</label>
+                <div className="input-wrap">
+                  <Mail size={15} />
+                  <input
+                    id="name"
+                    className="input"
+                    placeholder="Nome completo"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                  />
+                </div>
               </div>
-            </div>
 
-            <div className="field">
-              <label htmlFor="password">Senha</label>
-              <div className="input-wrap">
-                <Lock size={15} />
-                <input
-                  id="password"
-                  className="input"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
+              <div className="field">
+                <label htmlFor="email">E-mail</label>
+                <div className="input-wrap">
+                  <Mail size={15} />
+                  <input
+                    id="email"
+                    className="input"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="seu.email@email.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="field">
+                <label htmlFor="password">Senha</label>
+                <div className="input-wrap">
+                  <Lock size={15} />
+                  <input
+                    id="password"
+                    className="input"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((value) => !value)}
+                    aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                    style={{
+                      position: 'absolute',
+                      right: 12,
+                      color: 'var(--ink-400)',
+                      display: 'grid',
+                      placeItems: 'center',
+                    }}
+                  >
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+              </div>
+
+              <button className="btn btn--primary auth-form__submit" type="submit">
+                Criar conta
+              </button>
+              <button
+                type="button"
+                className="btn btn--soft auth-form__submit"
+                onClick={() => setIsRegister(false)}
+              >
+                Já tem conta? Entrar
+              </button>
+            </form>
+          ) : (
+            <form className="auth-form" onSubmit={handleSubmit}>
+              {error ? (
+                <p className="auth__error">
+                  <TriangleAlert size={13} /> {error}
+                </p>
+              ) : null}
+
+              <div className="field">
+                <label htmlFor="email">E-mail</label>
+                <div className="input-wrap">
+                  <Mail size={15} />
+                  <input
+                    id="email"
+                    className="input"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="seu.email@email.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="field">
+                <label htmlFor="password">Senha</label>
+                <div className="input-wrap">
+                  <Lock size={15} />
+                  <input
+                    id="password"
+                    className="input"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((value) => !value)}
+                    aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                    style={{
+                      position: 'absolute',
+                      right: 12,
+                      color: 'var(--ink-400)',
+                      display: 'grid',
+                      placeItems: 'center',
+                    }}
+                  >
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="auth-form__row">
+                <label className="check">
+                  <input type="checkbox" defaultChecked />
+                  Manter conectado neste dispositivo
+                </label>
+                <button type="button" className="text-link">
+                  Esqueci minha senha
+                </button>
                 <button
                   type="button"
-                  onClick={() => setShowPassword((value) => !value)}
-                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                  style={{
-                    position: 'absolute',
-                    right: 12,
-                    color: 'var(--ink-400)',
-                    display: 'grid',
-                    placeItems: 'center',
-                  }}
+                  className="text-link"
+                  onClick={() => setIsRegister(true)}
                 >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  Criar conta
                 </button>
               </div>
-            </div>
 
-            <div className="auth-form__row">
-              <label className="check">
-                <input type="checkbox" defaultChecked />
-                Manter conectado neste dispositivo
-              </label>
-              <button type="button" className="text-link">
-                Esqueci minha senha
+              <button className="btn btn--primary auth-form__submit" type="submit">
+                Entrar na minha conta
               </button>
-            </div>
-
-            <button className="btn btn--primary auth-form__submit" type="submit">
-              Entrar na minha conta
-            </button>
-          </form>
+            </form>
+          )}
 
           <div className="auth__demo">
             <span className="auth__demo-icon">
               <Sparkles size={14} />
             </span>
             <p>
-              Demonstração: use qualquer e-mail e senha. <br />
+              Demonstração: use um e-mail e senha cadastrados. <br />
               <button
                 type="button"
                 onClick={() => {
-                  setEmail('responsavel@colegioaurora.com.br')
-                  setPassword('schoolplay2026')
+                  setEmail('vinicius.souza@email.com')
+                  setPassword('senha123')
                   setError('')
                 }}
               >
@@ -199,6 +307,7 @@ export function Login() {
               </button>
             </p>
           </div>
+)
 
           <p className="auth__help">
             Problemas para entrar? Fale com a <a href="mailto:secretaria@colegioaurora.com.br">secretaria</a>{' '}

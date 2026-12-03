@@ -21,6 +21,63 @@ import {
   type Task,
 } from '../data/mock'
 
+// Base de dados de usuários validados — apenas responsáveis cadastrados no sistema
+export type UserRole = 'responsavel' | 'admin' | 'professor'
+
+type ValidUser = {
+  email: string
+  password: string
+  role: UserRole
+  name: string
+  firstName: string
+}
+
+// Usuários válidos cadastrados no sistema (apenas estes podem logar)
+const validUsers: ValidUser[] = [
+  {
+    email: 'vinicius.souza@email.com',
+    password: 'senha123',
+    role: 'responsavel',
+    name: 'Vinícius Souza',
+    firstName: 'Vinícius',
+  },
+  {
+    email: 'maria.silva@colegioaurora.com.br',
+    password: 'maria456',
+    role: 'responsavel',
+    name: 'Maria Silva',
+    firstName: 'Maria',
+  },
+  {
+    email: 'professor@colegioaurora.com.br',
+    password: 'prof789',
+    role: 'professor',
+    name: 'Prof. Rafael Lima',
+    firstName: 'Rafael',
+  },
+]
+
+// Usuários registrados via cadastro (armazenados em localStorage)
+type RegisteredUser = ValidUser & { id: string }
+const REGISTERED_USERS_KEY = 'schoolplay.registeredUsers'
+
+const loadRegisteredUsers = (): RegisteredUser[] => {
+  try {
+    const stored = window.localStorage.getItem(REGISTERED_USERS_KEY)
+    return stored ? JSON.parse(stored) : []
+  } catch {
+    return []
+  }
+}
+
+const saveRegisteredUsers = (users: RegisteredUser[]) => {
+  try {
+    window.localStorage.setItem(REGISTERED_USERS_KEY, JSON.stringify(users))
+  } catch {
+    /* empty */
+  }
+}
+
 export type ToastTone = 'success' | 'info' | 'error'
 
 type Toast = {
@@ -33,6 +90,7 @@ type AppContextValue = {
   isAuthenticated: boolean
   login: (email: string, password: string) => boolean
   logout: () => void
+  register: (name: string, email: string, password: string, role: UserRole) => boolean
   guardian: typeof guardian
   children: Child[]
   selectedChild: Child
@@ -101,13 +159,62 @@ export function AppProvider({ children: node }: { children: ReactNode }) {
   const login = useCallback(
     (email: string, password: string) => {
       if (!email.trim() || !password.trim()) return false
+      // Primeiro, busca entre usuários válidos (hardcoded)
+      let user = validUsers.find(
+        (u) => u.email === email && u.password === password,
+      )
+      // Se não encontrou, busca entre usuários registrados
+      if (!user) {
+        const registered = loadRegisteredUsers()
+        user = registered.find(
+          (u) => u.email === email && u.password === password,
+        )
+      }
+      if (!user) {
+        pushToast('E-mail ou senha inválidos.', 'error')
+        return false
+      }
       setIsAuthenticated(true)
       try {
         window.localStorage.setItem(SESSION_KEY, 'active')
       } catch {
         /* empty */
       }
-      pushToast(`Bem-vindo de volta, ${guardian.firstName}!`)
+      pushToast(`Bem-vindo de volta, ${user.firstName}!`)
+      return true
+    },
+    [pushToast],
+  )
+
+  const register = useCallback(
+    (name: string, email: string, password: string, role: UserRole) => {
+      if (!name.trim() || !email.trim() || !password.trim()) {
+        pushToast('Preencha todos os campos.', 'error')
+        return false
+      }
+      // Verifica se o usuário já existe (entre os hardcoded e os registrados)
+      const existingUser = validUsers.find((u) => u.email === email)
+      if (existingUser) {
+        pushToast('Este e-mail já está cadastrado.', 'error')
+        return false
+      }
+      const registered = loadRegisteredUsers()
+      const existingRegistered = registered.find((u) => u.email === email)
+      if (existingRegistered) {
+        pushToast('Este e-mail já está cadastrado.', 'error')
+        return false
+      }
+      const newUser: RegisteredUser = {
+        id: `user-${Date.now()}`,
+        email,
+        password,
+        role,
+        name,
+        firstName: name.split(' ')[0],
+      }
+      const updated = [...registered, newUser]
+      saveRegisteredUsers(updated)
+      pushToast('Conta criada com sucesso! Faça login para continuar.')
       return true
     },
     [pushToast],
@@ -240,6 +347,7 @@ export function AppProvider({ children: node }: { children: ReactNode }) {
     isAuthenticated,
     login,
     logout,
+    register,
     guardian,
     children: mockChildren,
     selectedChild,

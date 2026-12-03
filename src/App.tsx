@@ -10,6 +10,7 @@ import { Mensagens } from './pages/Mensagens'
 import { Calendario } from './pages/Calendario'
 import { Desempenho } from './pages/Desempenho'
 import { Perfil } from './pages/Perfil'
+import { AdminEvents } from './pages/AdminEvents'
 
 export default function App() {
   const { isAuthenticated } = useApp()
@@ -30,6 +31,12 @@ export default function App() {
         <Route path="/comunicados" element={<Comunicados />} />
         <Route path="/mensagens" element={<Mensagens />} />
         <Route path="/calendario" element={<Calendario />} />
+        <Route
+          path="/admin/eventos"
+          element={
+            isAuthenticated ? <AdminEvents /> : <Navigate to="/login" replace />
+          }
+        />
         <Route path="/desempenho" element={<Desempenho />} />
         <Route path="/perfil" element={<Perfil />} />
       </Route>
